@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nanobot Local Lite</title>
+    <!-- 引入 Markdown 渲染库 (轻量级) -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #202225;
+            color: #dcddde;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            margin: 0;
+        }
+
+        /* 顶部栏 */
+        #header {
+            padding: 15px 20px;
+            background: #2f3136;
+            border-bottom: 1px solid #202225;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        .status {
+            font-size: 13px;
+            color: #72767d;
+            display: flex;
+            align-items: center;
+        }
+
+        .dot {
+            height: 10px;
+            width: 10px;
+            background-color: #ed4245;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+            transition: background-color 0.3s;
+        }
+
+        .dot.ok {
+            background-color: #3ba55c;
+            box-shadow: 0 0 5px #3ba55c;
+        }
+
+        /* 聊天区域 */
+        #chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .msg-row {
+            display: flex;
+            width: 100%;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        /* 用户消息靠右排列 */
+        .msg-row.user {
+            justify-content: flex-end;
+        }
+
+        /* 头像 */
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            background: #5865f2;
+            flex-shrink: 0;
+            margin-top: 20px;
+            /* 对齐气泡上方有按钮的情况 */
+        }
+
+        .bot .avatar {
+            background: #3ba55c;
+        }
+
+        /* 消息容器 */
+        .bubble-container {
+            max-width: 75%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user .bubble-container {
+            align-items: flex-end;
+        }
+
+        .sender-name {
+            font-size: 12px;
+            color: #72767d;
+            margin-bottom: 4px;
+            font-weight: bold;
+        }
+
+        /* 按钮栏：用于放置常驻复制按钮 */
+        .bubble-header {
+            display: flex;
+            width: 100%;
+            margin-bottom: 4px;
+        }
+
+        .bot .bubble-header {
+            justify-content: flex-end;
+        }
+
+        /* Bot 按钮在右 */
+        .user .bubble-header {
+            justify-content: flex-start;
+        }
+
+        /* Me 按钮在左 */
+
+        .bubble {
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 15px;
+            position: relative;
+            word-wrap: break-word;
+            background: #36393f;
+            color: #dcddde;
+            line-height: 1.6;
+            width: fit-content;
+        }
+
+        .user .bubble {
+            background: #5865f2;
+            color: white;
+        }
+
+        /* 复制按钮 - 常驻样式 */
+        .copy-btn {
+            background: #4f545c;
+            color: #eeeeee;
+            border: none;
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: background 0.2s;
+            user-select: none;
+        }
+
+        .copy-btn:hover {
+            background: #686d73;
+        }
+
+        .copy-btn:active {
+            background: #3ba55c;
+        }
+
+        /* Markdown 样式 */
+        .bubble p {
+            margin: 0 0 8px 0;
+        }
+
+        .bubble p:last-child {
+            margin: 0;
+        }
+
+        .bubble pre {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+
+        .bubble code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-family: Consolas, monospace;
+            font-size: 0.9em;
+        }
+
+        .user .bubble code {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .bubble a {
+            color: #00b0f4;
+        }
+
+        /* 输入区域 */
+        #input-area {
+            position: relative;
+            padding-top: 10px;
+            /* 为拉伸条留出空间 */
+            background: #36393f;
+            padding: 20px;
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid #202225;
+        }
+
+        /* 顶部的拉伸条 */
+        #resizer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            cursor: ns-resize;
+            /* 变成上下调节的箭头图标 */
+            z-index: 10;
+        }
+
+        /* 鼠标悬停时给个淡色提示，方便操作 */
+        #resizer:hover {
+            background: rgba(88, 101, 242, 0.2);
+        }
+
+        textarea {
+            flex: 1;
+            background: #40444b;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            height: 60px;
+            min-height: 40px;
+            max-height: 500px;
+            outline: none;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            background: #454950;
+        }
+
+        /* 发送按钮及禁用状态 */
+        button#send-btn {
+            background: #5865f2;
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        button#send-btn:hover:not(:disabled) {
+            background: #4752c4;
+        }
+
+        button#send-btn:disabled {
+            background: #4f545c;
+            color: #72767d;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        textarea:disabled {
+            background: #2f3136;
+            color: #72767d;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="header">
+        <div style="font-weight: bold; font-size: 18px;">Nanobot Local Lite</div>
+        <div class="status">
+            <span id="dot" class="dot"></span>
+            <span id="status-text">等待连接...</span>
+        </div>
+    </div>
+
+    <div id="chat-container">
+        <div id="welcome-msg" style="text-align: center; color: #555; font-size: 12px; margin-top: 20px;">
+            等待 Nanobot 接入...<br>请确保 config 中 bridge url 为 ws://127.0.0.1:3001
+        </div>
+    </div>
+
+    <div id="input-area">
+        <div id="resizer"></div>
+        <textarea id="msg" placeholder="发送消息给 Nanobot... (Ctrl+Enter 发送)" autofocus></textarea>
+        <button id="send-btn" onclick="send()">发送</button>
+    </div>
+
+    <script>
+        const LOCAL_USER_ID = "localuser@s.whatsapp.net";
+        const ws = new WebSocket('ws://localhost:3001/ui');
+
+        const chatBox = document.getElementById('chat-container');
+        const statusText = document.getElementById('status-text');
+        const dot = document.getElementById('dot');
+        const msgInput = document.getElementById('msg');
+        const sendBtn = document.getElementById('send-btn');
+
+        let isBotConnected = false;
+
+        marked.setOptions({ breaks: true, gfm: true });
+
+        // 更新 UI 连接状态的函数
+        function updateConnectionUI(connected) {
+            isBotConnected = connected;
+            if (connected) {
+                statusText.innerText = "Nanobot 已连接";
+                dot.classList.add('ok');
+                msgInput.disabled = false;
+                sendBtn.disabled = false;
+                msgInput.placeholder = "发送消息给 Nanobot... (Ctrl+Enter 发送)";
+            } else {
+                statusText.innerText = "Nanobot 未连接";
+                dot.classList.remove('ok');
+                msgInput.disabled = true;
+                sendBtn.disabled = true;
+                msgInput.placeholder = "连接已断开，无法发送消息";
+            }
+        }
+
+        ws.onopen = () => {
+            statusText.innerText = "已连接到服务器";
+        };
+
+        ws.onclose = () => {
+            updateConnectionUI(false);
+            statusText.innerText = "服务未启动";
+        };
+
+        ws.onmessage = (event) => {
+            try {
+                const data = JSON.parse(event.data);
+
+                if (data.type === 'status') {
+                    updateConnectionUI(!!data.connected);
+                    return;
+                }
+
+                const content = data.text || data.content || data.body || data.message;
+                if (content && (!data.sender || data.sender !== LOCAL_USER_ID)) {
+                    addMsg('Nanobot', content, false);
+                }
+            } catch (e) {
+                console.log("非标准消息:", event.data);
+            }
+        };
+
+        function addMsg(name, rawText, isUser) {
+            // 隐藏欢迎提示
+            const welcome = document.getElementById('welcome-msg');
+            if (welcome) welcome.style.display = 'none';
+
+            const row = document.createElement('div');
+            row.className = 'msg-row ' + (isUser ? 'user' : 'bot');
+
+            const avatar = document.createElement('div');
+            avatar.className = 'avatar';
+            avatar.innerText = isUser ? "👤" : "🤖";
+
+            const bubbleContainer = document.createElement('div');
+            bubbleContainer.className = 'bubble-container';
+
+            const sender = document.createElement('div');
+            sender.className = 'sender-name';
+            sender.innerText = name;
+
+            // 按钮栏容器
+            const btnHeader = document.createElement('div');
+            btnHeader.className = 'bubble-header';
+
+            const copyBtn = document.createElement('button');
+            copyBtn.className = 'copy-btn';
+            copyBtn.innerText = '复制内容';
+            copyBtn.onclick = function () {
+                navigator.clipboard.writeText(rawText).then(() => {
+                    const originalText = copyBtn.innerText;
+                    copyBtn.innerText = '已复制!';
+                    copyBtn.style.background = "#3ba55c";
+                    setTimeout(() => {
+                        copyBtn.innerText = originalText;
+                        copyBtn.style.background = "";
+                    }, 1500);
+                });
+            };
+            btnHeader.appendChild(copyBtn);
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.innerHTML = marked.parse(rawText);
+
+            bubbleContainer.appendChild(sender);
+            bubbleContainer.appendChild(btnHeader);
+            bubbleContainer.appendChild(bubble);
+
+            // 根据身份决定头像在左还是在右
+            if (isUser) {
+                row.appendChild(bubbleContainer);
+                row.appendChild(avatar);
+            } else {
+                row.appendChild(avatar);
+                row.appendChild(bubbleContainer);
+            }
+
+            chatBox.appendChild(row);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function send() {
+            if (!isBotConnected) return; // 二次校验
+
+            const text = msgInput.value;
+            if (!text.trim()) return;
+
+            addMsg('Me', text, true);
+
+            const payload = {
+                type: "message",
+                pn: LOCAL_USER_ID,
+                sender: LOCAL_USER_ID,
+                content: text,
+                timestamp: Math.floor(Date.now() / 1000),
+                isGroup: false,
+                id: "msg_" + Date.now()
+            };
+
+            if (ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify(payload));
+            } else {
+                alert("WebSocket 连接已断开");
+            }
+            msgInput.value = '';
+        }
+
+        msgInput.addEventListener('keydown', (e) => {
+            // 只有在未禁用且按下 Ctrl+Enter 时发送
+            if (!msgInput.disabled && e.ctrlKey && e.key === 'Enter') {
+                e.preventDefault();
+                send();
+            }
+        });
+
+        const resizer = document.getElementById('resizer');
+        let isResizing = false;
+
+        resizer.addEventListener('mousedown', (e) => {
+            isResizing = true;
+            document.addEventListener('mousemove', handleMouseMove);
+            document.addEventListener('mouseup', () => {
+                isResizing = false;
+                document.removeEventListener('mousemove', handleMouseMove);
+                document.body.style.cursor = 'default';
+            });
+            document.body.style.cursor = 'ns-resize';
+        });
+
+        function handleMouseMove(e) {
+            if (!isResizing) return;
+            // 计算 textarea 的新高度：窗口高度 - 鼠标当前 y 坐标 - 下方外边距和内边距约值
+            const newHeight = window.innerHeight - e.clientY - 60;
+            if (newHeight > 40 && newHeight < 500) {
+                msgInput.style.height = newHeight + 'px';
+            }
+        }
+
+        // 初始化时先禁用输入，等待连接信号
+        updateConnectionUI(false);
+    </script>
+</body>
+
+</html>
