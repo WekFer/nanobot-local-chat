@@ -13,7 +13,7 @@ def main():
     # 设置环境变量，让 server.py 知道 UI 端口
     os.environ['UI_PORT'] = str(ui_port)
     
-    print("启动 Nanobot 本地轻量版...")
+    print("启动 Nanobot 本地轻量版聊天界面...")
     
     # 1. 启动 WebSocket Server
     server_process = subprocess.Popen([sys.executable, 'server.py'], cwd=cwd)

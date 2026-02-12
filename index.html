@@ -106,9 +106,11 @@
         }
 
         .sender-name {
-            font-size: 16px; /* 三分之二大小 */
+            font-size: 16px;
+            /* 三分之二大小 */
             color: #72767d;
-            margin-bottom: 0; /* 移除下方间距，因为要同行 */
+            margin-bottom: 0;
+            /* 移除下方间距，因为要同行 */
             font-weight: bold;
             line-height: 1.2;
         }
@@ -116,17 +118,21 @@
         /* 按钮栏：用于放置常驻复制按钮 */
         .bubble-header {
             display: flex;
-            width: auto; /* 改为自动宽度，因为header-row控制宽度 */
-            margin-bottom: 0; /* 由.header-row控制间距 */
+            width: auto;
+            /* 改为自动宽度，因为header-row控制宽度 */
+            margin-bottom: 0;
+            /* 由.header-row控制间距 */
         }
 
         .bot .bubble-header {
-            /* justify-content: flex-end; */ /* 由 .header-row 控制布局 */
+            /* justify-content: flex-end; */
+            /* 由 .header-row 控制布局 */
         }
 
         /* Bot 按钮在右 */
         .user .bubble-header {
-            /* justify-content: flex-start; */ /* 由 .header-row 控制布局 */
+            /* justify-content: flex-start; */
+            /* 由 .header-row 控制布局 */
         }
 
         /* Me 按钮在左 */
@@ -154,8 +160,10 @@
             color: #eeeeee;
             border: none;
             border-radius: 4px;
-            padding: 3px 11px; /* 三分之二大小 */
-            font-size: 15px; /* 三分之二字体 */
+            padding: 3px 11px;
+            /* 三分之二大小 */
+            font-size: 15px;
+            /* 三分之二字体 */
             cursor: pointer;
             transition: background 0.2s;
             user-select: none;
@@ -176,10 +184,13 @@
             align-items: center;
             width: 100%;
             margin-bottom: 4px;
-            gap: 8px; /* 确保用户名与按钮之间总有间距 */
+            gap: 8px;
+            /* 确保用户名与按钮之间总有间距 */
         }
+
         .user .header-row {
-            flex-direction: row-reverse; /* 用户消息：按钮在左，用户名在右 */
+            flex-direction: row-reverse;
+            /* 用户消息：按钮在左，用户名在右 */
         }
 
         /* Markdown 样式 */
@@ -212,6 +223,60 @@
 
         .bubble a {
             color: #00b0f4;
+        }
+
+        /* 对方正在输入提示 */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: #36393f;
+            border-radius: 8px;
+            width: fit-content;
+            margin: 0 auto 20px auto;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .typing-indicator.visible {
+            opacity: 1;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #72767d;
+            border-radius: 50%;
+            animation: typing-dot 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dot:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes typing-dot {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+
+            40% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
         }
 
         /* 输入区域 */
@@ -295,6 +360,7 @@
         #qrcode-btn:hover:not(:disabled) {
             background: #4752c4;
         }
+
         #qrcode-btn:disabled {
             background: #4f545c;
             color: #72767d;
@@ -315,8 +381,11 @@
 <body>
     <div id="header">
         <div style="font-weight: bold; font-size: 18px;">NanobotLocalGUI</div>
-        <div id="address-container" style="flex: 1; margin: 0 20px; display: flex; justify-content: center; align-items: center; flex-direction: column; gap: 8px;">
-            <button id="qrcode-btn" style="background: #5865f2; color: white; border: none; border-radius: 6px; padding: 8px 16px; font-size: 14px; cursor: pointer; transition: background 0.2s;" disabled>点击生成二维码</button>
+        <div id="address-container"
+            style="flex: 1; margin: 0 20px; display: flex; justify-content: center; align-items: center; flex-direction: column; gap: 8px;">
+            <button id="qrcode-btn"
+                style="background: #5865f2; color: white; border: none; border-radius: 6px; padding: 8px 16px; font-size: 14px; cursor: pointer; transition: background 0.2s; white-space: nowrap;"
+                disabled>点击生成二维码</button>
             <div id="qrcode-display" style="display: none;"></div>
         </div>
         <div class="status">
@@ -326,14 +395,11 @@
     </div>
 
     <div id="chat-container">
-        <div id="welcome-msg" style="text-align: center; color: #555; font-size: 12px; margin-top: 20px;">
-            等待 Nanobot 接入...<br>请确保 config 中 bridge url 为 ws://127.0.0.1:3001
-        </div>
     </div>
 
     <div id="input-area">
         <div id="resizer"></div>
-        <textarea id="msg" placeholder="发送消息给 Nanobot... (Ctrl+Enter 发送)" autofocus></textarea>
+        <textarea id="msg" placeholder="发送消息给 Nanobot... （Enter 换行，Ctrl+Enter 发送）" autofocus></textarea>
         <button id="send-btn" onclick="send()">发送</button>
     </div>
 
@@ -347,27 +413,21 @@
 
         // 生成二维码函数
         function generateQR(text) {
-            // qrcode-generator 参数：version, errorCorrectionLevel
             const qr = qrcode(2, 'L');
             qr.addData(text);
             qr.make();
-            return qr.createImgTag(6, 8); // cellSize=6, margin=8
+            return qr.createImgTag(6, 8);
         }
 
         // 切换二维码显示
         function toggleQRCode() {
-            const qrBtn = document.getElementById('qrcode-btn');
-            
             if (!window.primaryMobileAddress) {
                 alert('尚未获取到局域网地址');
                 return;
             }
-
             if (qrCodeVisible) {
-                // 隐藏二维码
                 hideQRCode();
             } else {
-                // 生成新的二维码
                 showQRCode();
             }
         }
@@ -375,83 +435,52 @@
         // 显示二维码
         function showQRCode() {
             if (qrCodeVisible) return;
-            
-            // 创建遮罩层
+
             const overlay = document.createElement('div');
             overlay.id = 'qrcode-overlay';
             overlay.style.cssText = `
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                background: rgba(0,0,0,0.5);
-                z-index: 1000;
-                display: flex;
-                justify-content: center;
-                align-items: center;
-            `;
-            
-            // 创建二维码容器
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 1000;
+            display: flex; justify-content: center; align-items: center;
+        `;
+
             const qrContainer = document.createElement('div');
             qrContainer.style.cssText = `
-                background: white;
-                border-radius: 12px;
-                padding: 20px;
-                text-align: center;
-                box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                gap: 16px;
-            `;
-            
-            // 生成二维码图片
+            background: white; border-radius: 12px; padding: 20px;
+            text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: flex; flex-direction: column; align-items: center; gap: 16px;
+        `;
+
             const qrImg = generateQR(window.primaryMobileAddress);
             qrContainer.innerHTML = qrImg;
-            
-            // 添加说明文字
+
             const desc = document.createElement('div');
             desc.innerHTML = '扫码可在局域网内跨端访问<br>点击图片外任意区域隐藏二维码';
-            desc.style.cssText = `
-                font-size: 14px;
-                color: #333;
-                font-weight: bold;
-                padding: 8px 16px;
-                border-radius: 6px;
-                background: #f8f9fa;
-                border: 1px solid #dee2e6;
-            `;
+            desc.style.cssText = `font-size: 14px; color: #333; font-weight: bold; padding: 8px 16px; border-radius: 6px; background: #f8f9fa; border: 1px solid #dee2e6;`;
             qrContainer.appendChild(desc);
-            
+
             overlay.appendChild(qrContainer);
             document.body.appendChild(overlay);
-            
-            // 点击遮罩层隐藏二维码
-            overlay.addEventListener('click', function(e) {
-                if (e.target === overlay) {
-                    hideQRCode();
-                }
-            });
-            
-            // 点击二维码内部不隐藏
-            qrContainer.addEventListener('click', function(e) {
-                e.stopPropagation();
-            });
-            
+
+            overlay.addEventListener('click', (e) => { if (e.target === overlay) hideQRCode(); });
+            qrContainer.addEventListener('click', (e) => { e.stopPropagation(); });
+
             qrCodeVisible = true;
             window.qrCodeOverlay = overlay;
+            const qrBtn = document.getElementById('qrcode-btn');
+            if (qrBtn) qrBtn.innerText = '点击隐藏二维码';
         }
 
-        // 隐藏二维码
         function hideQRCode() {
             if (!qrCodeVisible) return;
-            
             if (window.qrCodeOverlay) {
                 window.qrCodeOverlay.remove();
                 window.qrCodeOverlay = null;
             }
             qrCodeVisible = false;
+            const qrBtn = document.getElementById('qrcode-btn');
+            if (qrBtn) qrBtn.innerText = '点击生成二维码';
         }
 
         const chatBox = document.getElementById('chat-container');
@@ -464,7 +493,6 @@
 
         marked.setOptions({ breaks: true, gfm: true });
 
-        // 更新 UI 连接状态的函数
         function updateConnectionUI(connected) {
             isBotConnected = connected;
             if (connected) {
@@ -472,7 +500,7 @@
                 dot.classList.add('ok');
                 msgInput.disabled = false;
                 sendBtn.disabled = false;
-                msgInput.placeholder = "发送消息给 Nanobot... (Ctrl+Enter 发送)";
+                msgInput.placeholder = "发送消息给 Nanobot... （Enter 换行，Ctrl+Enter 发送）";
             } else {
                 statusText.innerText = "Nanobot 未连接";
                 dot.classList.remove('ok');
@@ -482,35 +510,39 @@
             }
         }
 
-        ws.onopen = () => {
-            statusText.innerText = "已连接到服务器";
-        };
-
-        ws.onclose = () => {
-            updateConnectionUI(false);
-            statusText.innerText = "服务未启动";
-        };
+        ws.onopen = () => { statusText.innerText = "已连接到服务器"; };
+        ws.onclose = () => { updateConnectionUI(false); statusText.innerText = "服务未启动"; };
 
         ws.onmessage = (event) => {
             try {
                 const data = JSON.parse(event.data);
 
+                // 1. 处理连接状态
                 if (data.type === 'status') {
                     updateConnectionUI(!!data.connected);
                     return;
                 }
 
+                // 2. 处理地址信息
                 if (data.type === 'addresses') {
                     if (data.primaryMobile) {
-                        // 存储地址到全局变量
                         window.primaryMobileAddress = data.primaryMobile;
-                        // 启用二维码按钮
-                        const qrBtn = document.getElementById('qrcode-btn');
-                        qrBtn.disabled = false;
+                        document.getElementById('qrcode-btn').disabled = false;
                     }
                     return;
                 }
 
+                // 3. 处理多端同步消息 (核心修改)
+                if (data.type === 'sync_sent') {
+                    // 如果是其他设备发送的消息，显示为“我”发送的内容
+                    const syncContent = data.message?.content || data.content;
+                    if (syncContent) {
+                        addMsg('Me', syncContent, true);
+                    }
+                    return;
+                }
+
+                // 4. 处理机器人回复的消息
                 const content = data.text || data.content || data.body || data.message;
                 if (content && (!data.sender || data.sender !== LOCAL_USER_ID)) {
                     addMsg('Nanobot', content, false);
@@ -521,10 +553,6 @@
         };
 
         function addMsg(name, rawText, isUser) {
-            // 隐藏欢迎提示
-            const welcome = document.getElementById('welcome-msg');
-            if (welcome) welcome.style.display = 'none';
-
             const row = document.createElement('div');
             row.className = 'msg-row ' + (isUser ? 'user' : 'bot');
 
@@ -535,7 +563,6 @@
             const bubbleContainer = document.createElement('div');
             bubbleContainer.className = 'bubble-container';
 
-            // 创建头部行容器，包含用户名和复制按钮
             const headerRow = document.createElement('div');
             headerRow.className = 'header-row';
 
@@ -543,7 +570,6 @@
             sender.className = 'sender-name';
             sender.innerText = name;
 
-            // 按钮栏容器
             const btnHeader = document.createElement('div');
             btnHeader.className = 'bubble-header';
 
@@ -563,7 +589,6 @@
             };
             btnHeader.appendChild(copyBtn);
 
-            // 将用户名和按钮容器添加到头部行
             headerRow.appendChild(sender);
             headerRow.appendChild(btnHeader);
 
@@ -574,7 +599,6 @@
             bubbleContainer.appendChild(headerRow);
             bubbleContainer.appendChild(bubble);
 
-            // 根据身份决定头像在左还是在右
             if (isUser) {
                 row.appendChild(bubbleContainer);
                 row.appendChild(avatar);
@@ -588,8 +612,7 @@
         }
 
         function send() {
-            if (!isBotConnected) return; // 二次校验
-
+            if (!isBotConnected) return;
             const text = msgInput.value;
             if (!text.trim()) return;
 
@@ -614,7 +637,6 @@
         }
 
         msgInput.addEventListener('keydown', (e) => {
-            // 只有在未禁用且按下 Ctrl+Enter 时发送
             if (!msgInput.disabled && e.ctrlKey && e.key === 'Enter') {
                 e.preventDefault();
                 send();
@@ -623,7 +645,6 @@
 
         const resizer = document.getElementById('resizer');
         let isResizing = false;
-
         resizer.addEventListener('mousedown', (e) => {
             isResizing = true;
             document.addEventListener('mousemove', handleMouseMove);
@@ -637,17 +658,51 @@
 
         function handleMouseMove(e) {
             if (!isResizing) return;
-            // 计算 textarea 的新高度：窗口高度 - 鼠标当前 y 坐标 - 下方外边距和内边距约值
             const newHeight = window.innerHeight - e.clientY - 60;
             if (newHeight > 40 && newHeight < 500) {
                 msgInput.style.height = newHeight + 'px';
             }
         }
 
-        // 绑定二维码按钮点击事件
+        // 精确监控按钮是否挤压折行
+        const monitorBtnDisplay = () => {
+            const btn = document.getElementById('qrcode-btn');
+            const container = document.getElementById('address-container');
+
+            // 1. 先让按钮变回显示状态，以便测量它的“自然宽度”
+            // 注意：这里用 visibility 隐藏测量，不会引起页面闪烁
+            btn.style.visibility = 'hidden';
+            btn.style.display = 'block';
+
+            // 获取按钮自然需要的宽度
+            const requiredWidth = btn.offsetWidth;
+
+            // 创建监听器
+            const observer = new ResizeObserver(entries => {
+                for (let entry of entries) {
+                    // 获取容器当前的实际可用宽度
+                    const availableWidth = entry.contentRect.width;
+
+                    if (availableWidth < (requiredWidth + 20)) {
+                        // 如果容器宽度小于按钮需要的宽度，彻底隐藏
+                        btn.style.display = 'none';
+                    } else {
+                        // 否则显示
+                        btn.style.display = 'block';
+                        btn.style.visibility = 'visible';
+                    }
+                }
+            });
+
+            observer.observe(container);
+        };
+
+        // 在页面加载完成后启动监控
+        window.addEventListener('load', monitorBtnDisplay);
+
         document.getElementById('qrcode-btn').addEventListener('click', toggleQRCode);
 
-        // 初始化时先禁用输入，等待连接信号
+        // 初始化 UI
         updateConnectionUI(false);
     </script>
 </body>
