@@ -4,6 +4,7 @@ import json
 import websockets
 import logging
 import socket
+import os
 
 # 配置日志
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(message)s', datefmt='%H:%M:%S')
@@ -72,17 +73,26 @@ async def handler(websocket):
 
 async def main():
     port = 3001
+    ui_port = int(os.environ.get('UI_PORT', '8080'))
     ips = get_all_ips()
     
     print("\n" + "═"*50)
-    print("🚀 Bridge Server 已启动！")
-    print("你的 AI Agent 配置文件保持不变: ws://127.0.0.1:3001")
-    print("\n📢 其他设备（手机/平板）可通过以下地址连接 WebSocket:")
-    for name, ip in ips:
-        print(f"   - {name.ljust(10)}:  ws://{ip}:{port}")
+    print("🚀 Nanobot 本地轻量版已启动！")
     
-    print("\n💡 提示: 如果是手机浏览器访问，请确保你的网页代码中")
-    print(f"   WebSocket 地址已改为: ws://{ips[-1][1]}:{port}/ui")
+    print("\n📡 WebSocket 桥接服务:")
+    print(f"   - Agent 配置地址: ws://127.0.0.1:{port}")
+    print("   - 其他设备 WebSocket 连接地址:")
+    for name, ip in ips:
+        print(f"     {name.ljust(10)}: ws://{ip}:{port}")
+    
+    print("\n🌐 Web 界面访问地址:")
+    for name, ip in ips:
+        print(f"   {name.ljust(10)}: http://{ip}:{ui_port}")
+    print(f"   {'本地回环'.ljust(10)}: http://127.0.0.1:{ui_port}")
+    print("\n💡 提示:")
+    print(f"   1. 电脑浏览器直接访问: http://localhost:{ui_port}")
+    print(f"   2. 手机/平板访问: http://{ips[-1][1]}:{ui_port}")
+    print("   3. 确保手机和电脑在同一 WiFi 网络")
     print("═"*50 + "\n")
     
     # 监听 0.0.0.0，允许所有网卡访问
