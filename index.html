@@ -104,26 +104,27 @@
         }
 
         .sender-name {
-            font-size: 12px;
+            font-size: 16px; /* 三分之二大小 */
             color: #72767d;
-            margin-bottom: 4px;
+            margin-bottom: 0; /* 移除下方间距，因为要同行 */
             font-weight: bold;
+            line-height: 1.2;
         }
 
         /* 按钮栏：用于放置常驻复制按钮 */
         .bubble-header {
             display: flex;
-            width: 100%;
-            margin-bottom: 4px;
+            width: auto; /* 改为自动宽度，因为header-row控制宽度 */
+            margin-bottom: 0; /* 由.header-row控制间距 */
         }
 
         .bot .bubble-header {
-            justify-content: flex-end;
+            /* justify-content: flex-end; */ /* 由 .header-row 控制布局 */
         }
 
         /* Bot 按钮在右 */
         .user .bubble-header {
-            justify-content: flex-start;
+            /* justify-content: flex-start; */ /* 由 .header-row 控制布局 */
         }
 
         /* Me 按钮在左 */
@@ -151,8 +152,8 @@
             color: #eeeeee;
             border: none;
             border-radius: 4px;
-            padding: 2px 8px;
-            font-size: 11px;
+            padding: 3px 11px; /* 三分之二大小 */
+            font-size: 15px; /* 三分之二字体 */
             cursor: pointer;
             transition: background 0.2s;
             user-select: none;
@@ -164,6 +165,19 @@
 
         .copy-btn:active {
             background: #3ba55c;
+        }
+
+        /* 头部行：用户名和复制按钮同行 */
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 4px;
+            gap: 8px; /* 确保用户名与按钮之间总有间距 */
+        }
+        .user .header-row {
+            flex-direction: row-reverse; /* 用户消息：按钮在左，用户名在右 */
         }
 
         /* Markdown 样式 */
@@ -372,6 +386,10 @@
             const bubbleContainer = document.createElement('div');
             bubbleContainer.className = 'bubble-container';
 
+            // 创建头部行容器，包含用户名和复制按钮
+            const headerRow = document.createElement('div');
+            headerRow.className = 'header-row';
+
             const sender = document.createElement('div');
             sender.className = 'sender-name';
             sender.innerText = name;
@@ -396,12 +414,15 @@
             };
             btnHeader.appendChild(copyBtn);
 
+            // 将用户名和按钮容器添加到头部行
+            headerRow.appendChild(sender);
+            headerRow.appendChild(btnHeader);
+
             const bubble = document.createElement('div');
             bubble.className = 'bubble';
             bubble.innerHTML = marked.parse(rawText);
 
-            bubbleContainer.appendChild(sender);
-            bubbleContainer.appendChild(btnHeader);
+            bubbleContainer.appendChild(headerRow);
             bubbleContainer.appendChild(bubble);
 
             // 根据身份决定头像在左还是在右
