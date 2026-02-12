@@ -44,5 +44,5 @@ Thumbs.db
 *.log
 
 # Project specific
-*.bat
-marked.min.js  # 因为这是外部库，可以从CDN获取
+# *.bat  # 取消注释以包含批处理文件
+# marked.min.js  # 取消注释以包含本地JS库（已本地化）
