@@ -375,6 +375,52 @@
             background: white;
             padding: 8px;
         }
+
+        /* 手机端瀑布流布局 */
+        @media (max-width: 600px) {
+
+            /* 隐藏头像 */
+            .avatar {
+                display: none !important;
+            }
+
+            .msg-row {
+                /* 竖直排列依然保留，确保气泡宽度自适应 */
+                flex-direction: column !important;
+                gap: 0 !important;
+                /* 头像没了，行间距设为0 */
+            }
+
+            /* 机器人气泡靠左 */
+            .msg-row.bot {
+                align-items: flex-start;
+            }
+
+            /* 用户气泡靠右 */
+            .msg-row.user {
+                align-items: flex-end;
+            }
+
+            .bubble-container {
+                max-width: 90% !important;
+                /* 稍微留一点边距，不完全贴死屏幕 */
+            }
+
+            /* 你要求的文字缩小效果 */
+            .sender-name {
+                font-size: 10px !important;
+            }
+
+            .copy-btn {
+                font-size: 9px !important;
+                padding: 2px 6px !important;
+            }
+
+            .header-row {
+                margin-bottom: 2px !important;
+                gap: 4px !important;
+            }
+        }
     </style>
 </head>
 
