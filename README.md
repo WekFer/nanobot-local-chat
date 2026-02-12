@@ -13,16 +13,23 @@
 - **双向通信**：完整的 WebSocket 桥接，支持消息双向转发
 - **一键启动**：自动启动 WebSocket 服务器、静态文件服务器并打开浏览器
 - **调试友好**：详细的连接日志，便于排查通信问题
+- **离线可用**：所有 JavaScript 库本地化，无需 CDN 连接即可运行
 
 ---
 
 ## 🚀 快速开始
 
+### 0. 克隆项目
+```bash
+git clone https://github.com/你的用户名/nanobotGUI.git
+cd nanobotGUI
+```
+
 ### 1. 安装依赖
 ```bash
-cd nanobotGUI
 uv pip install -r requirements.txt
 ```
+*注：如果尚未安装 `uv`，请先安装 [uv](https://github.com/astral-sh/uv)*
 
 ### 2. 配置 nanobot
 在 nanobot 配置文件中，将 `bridge_url` 修改为：
@@ -30,10 +37,18 @@ uv pip install -r requirements.txt
 bridge_url: "ws://localhost:3001"
 ```
 
-### 3. 启动聊天界面
+### 3. 启动聊天界面（两种方式）
+**方式一：使用 Python 启动器（推荐）**
 ```bash
 uv run launcher.py
 ```
+
+**方式二：使用批处理文件（Windows）**
+双击 `run_script.bat` 或命令行执行：
+```cmd
+run_script.bat
+```
+
 启动器会自动：
 - 启动 WebSocket 服务器（端口 3001）
 - 启动静态文件服务器（端口 8080）
@@ -52,6 +67,11 @@ nanobotGUI/
 ├── index.html         # 前端聊天界面（Discord 风格）
 ├── launcher.py        # 启动器（自动启动服务并打开浏览器）
 ├── requirements.txt   # 依赖列表（仅 websockets）
+├── run_script.bat     # Windows 批处理启动脚本
+├── js/                # 本地 JavaScript 库
+│   ├── marked.min.js  # Markdown 渲染引擎
+│   └── qrcode.min.js  # 二维码生成库（备用）
+├── .gitignore         # Git 忽略规则
 └── README.md          # 本文档
 ```
 
