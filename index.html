@@ -4,9 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nanobot Local Lite</title>
+    <title>NanobotLocalGUI</title>
     <!-- 引入 Markdown 渲染库 (轻量级) -->
     <script src="js/marked.min.js"></script>
+    <!-- 引入二维码生成库 -->
+    <script src="js/qrcode.min.js"></script>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -288,12 +290,35 @@
             color: #72767d;
             cursor: not-allowed;
         }
+
+        /* 二维码按钮样式 */
+        #qrcode-btn:hover:not(:disabled) {
+            background: #4752c4;
+        }
+        #qrcode-btn:disabled {
+            background: #4f545c;
+            color: #72767d;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        /* 二维码显示区域 */
+        #qrcode-display img {
+            border-radius: 8px;
+            border: 1px solid #40444b;
+            background: white;
+            padding: 8px;
+        }
     </style>
 </head>
 
 <body>
     <div id="header">
-        <div style="font-weight: bold; font-size: 18px;">Nanobot Local Lite</div>
+        <div style="font-weight: bold; font-size: 18px;">NanobotLocalGUI</div>
+        <div id="address-container" style="flex: 1; margin: 0 20px; display: flex; justify-content: center; align-items: center; flex-direction: column; gap: 8px;">
+            <button id="qrcode-btn" style="background: #5865f2; color: white; border: none; border-radius: 6px; padding: 8px 16px; font-size: 14px; cursor: pointer; transition: background 0.2s;" disabled>点击生成二维码</button>
+            <div id="qrcode-display" style="display: none;"></div>
+        </div>
         <div class="status">
             <span id="dot" class="dot"></span>
             <span id="status-text">等待连接...</span>
@@ -315,6 +340,119 @@
     <script>
         const LOCAL_USER_ID = "localuser@s.whatsapp.net";
         const ws = new WebSocket(`ws://${window.location.hostname}:3001/ui`);
+
+        // 二维码相关变量
+        let qrCodeVisible = false;
+        let currentQRCodeAddress = null;
+
+        // 生成二维码函数
+        function generateQR(text) {
+            // qrcode-generator 参数：version, errorCorrectionLevel
+            const qr = qrcode(2, 'L');
+            qr.addData(text);
+            qr.make();
+            return qr.createImgTag(6, 8); // cellSize=6, margin=8
+        }
+
+        // 切换二维码显示
+        function toggleQRCode() {
+            const qrBtn = document.getElementById('qrcode-btn');
+            
+            if (!window.primaryMobileAddress) {
+                alert('尚未获取到局域网地址');
+                return;
+            }
+
+            if (qrCodeVisible) {
+                // 隐藏二维码
+                hideQRCode();
+            } else {
+                // 生成新的二维码
+                showQRCode();
+            }
+        }
+
+        // 显示二维码
+        function showQRCode() {
+            if (qrCodeVisible) return;
+            
+            // 创建遮罩层
+            const overlay = document.createElement('div');
+            overlay.id = 'qrcode-overlay';
+            overlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.5);
+                z-index: 1000;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            `;
+            
+            // 创建二维码容器
+            const qrContainer = document.createElement('div');
+            qrContainer.style.cssText = `
+                background: white;
+                border-radius: 12px;
+                padding: 20px;
+                text-align: center;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 16px;
+            `;
+            
+            // 生成二维码图片
+            const qrImg = generateQR(window.primaryMobileAddress);
+            qrContainer.innerHTML = qrImg;
+            
+            // 添加说明文字
+            const desc = document.createElement('div');
+            desc.innerHTML = '扫码可在局域网内跨端访问<br>点击图片外任意区域隐藏二维码';
+            desc.style.cssText = `
+                font-size: 14px;
+                color: #333;
+                font-weight: bold;
+                padding: 8px 16px;
+                border-radius: 6px;
+                background: #f8f9fa;
+                border: 1px solid #dee2e6;
+            `;
+            qrContainer.appendChild(desc);
+            
+            overlay.appendChild(qrContainer);
+            document.body.appendChild(overlay);
+            
+            // 点击遮罩层隐藏二维码
+            overlay.addEventListener('click', function(e) {
+                if (e.target === overlay) {
+                    hideQRCode();
+                }
+            });
+            
+            // 点击二维码内部不隐藏
+            qrContainer.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+            
+            qrCodeVisible = true;
+            window.qrCodeOverlay = overlay;
+        }
+
+        // 隐藏二维码
+        function hideQRCode() {
+            if (!qrCodeVisible) return;
+            
+            if (window.qrCodeOverlay) {
+                window.qrCodeOverlay.remove();
+                window.qrCodeOverlay = null;
+            }
+            qrCodeVisible = false;
+        }
 
         const chatBox = document.getElementById('chat-container');
         const statusText = document.getElementById('status-text');
@@ -359,6 +497,17 @@
 
                 if (data.type === 'status') {
                     updateConnectionUI(!!data.connected);
+                    return;
+                }
+
+                if (data.type === 'addresses') {
+                    if (data.primaryMobile) {
+                        // 存储地址到全局变量
+                        window.primaryMobileAddress = data.primaryMobile;
+                        // 启用二维码按钮
+                        const qrBtn = document.getElementById('qrcode-btn');
+                        qrBtn.disabled = false;
+                    }
                     return;
                 }
 
@@ -494,6 +643,9 @@
                 msgInput.style.height = newHeight + 'px';
             }
         }
+
+        // 绑定二维码按钮点击事件
+        document.getElementById('qrcode-btn').addEventListener('click', toggleQRCode);
 
         // 初始化时先禁用输入，等待连接信号
         updateConnectionUI(false);

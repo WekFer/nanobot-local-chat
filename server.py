@@ -43,7 +43,34 @@ async def handler(websocket):
     if path == '/ui':
         ui_clients.add(websocket)
         logger.info(f"💻 UI界面已连接 (当前在线: {len(ui_clients)})")
+        # 发送状态信息
         await websocket.send(json.dumps({"type": "status", "connected": nanobot_ws is not None}))
+        # 发送访问地址信息
+        ui_port = int(os.environ.get('UI_PORT', '8080'))
+        ips = get_all_ips()
+        # 构建地址信息
+        addresses = []
+        primary_mobile_addr = None
+        for name, ip in ips:
+            if name == '推荐局域网':
+                primary_mobile_addr = f"http://{ip}:{ui_port}"
+            addresses.append({"name": name, "url": f"http://{ip}:{ui_port}"})
+        # 如果没有推荐地址，使用第一个非回环地址
+        if not primary_mobile_addr:
+            for name, ip in ips:
+                if ip != '127.0.0.1':
+                    primary_mobile_addr = f"http://{ip}:{ui_port}"
+                    break
+        # 如果仍然没有地址，使用本地回环
+        if not primary_mobile_addr:
+            primary_mobile_addr = f"http://127.0.0.1:{ui_port}"
+        # 发送地址信息
+        addr_msg = json.dumps({
+            "type": "addresses",
+            "addresses": addresses,
+            "primaryMobile": primary_mobile_addr
+        })
+        await websocket.send(addr_msg)
     else:
         nanobot_ws = websocket
         logger.info("🤖 Nanobot 核心已连接!")
