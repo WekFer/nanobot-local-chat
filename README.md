@@ -1,5 +1,6 @@
-# NanobotLocalGUI
+# NanobotLocalChat
 
+以下内容都由 DeepSeek api 生成（这句是手动码的），如果不对我也不知道哪不对（
 一个轻量级、本地运行的 Web 聊天界面，用于与 [nanobot](https://github.com/nanobot-ai/nanobot) AI 助手交互。  
 依赖极小（仅 `websockets`），启动迅速，适合本地开发与调试。
 
@@ -20,8 +21,8 @@
 
 ### 0. 克隆项目
 ```bash
-git clone https://github.com/你的用户名/NanobotLocalGUI.git
-cd NanobotLocalGUI
+git clone https://github.com/WekFer/nanobot-local-chat.git
+cd nanobot-local-chat
 ```
 
 ### 1. 安装依赖
@@ -62,15 +63,15 @@ uv run launcher.py
 ## 📁 项目结构
 
 ```
-NanobotLocalGUI/
+NanobotLocalChat/
 ├── server.py          # WebSocket 服务器（端口 3001）
-├── index.html         # 前端聊天界面（Discord 风格）
+├── index.html         # 前端聊天界面
 ├── launcher.py        # 启动器（自动启动服务并打开浏览器）
 ├── requirements.txt   # 依赖列表（仅 websockets）
 ├── run_script.bat     # Windows 批处理启动脚本
 ├── js/                # 本地 JavaScript 库
 │   ├── marked.min.js  # Markdown 渲染引擎
-│   └── qrcode.min.js  # 二维码生成库（备用）
+│   └── qrcode.min.js  # 二维码生成库
 ├── .gitignore         # Git 忽略规则
 └── README.md          # 本文档
 ```
