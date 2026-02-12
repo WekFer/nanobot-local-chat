@@ -1,18 +1,17 @@
 # nanobotGUI
 
 一个轻量级、本地运行的 Web 聊天界面，用于与 [nanobot](https://github.com/nanobot-ai/nanobot) AI 助手交互。  
-本项目是原 NiceGUI 方案的极简替代，依赖极小（仅 `websockets`），启动迅速，适合本地开发与调试。
+依赖极小（仅 `websockets`），启动迅速，适合本地开发与调试。
 
 ---
 
 ## ✨ 特性
 
-- **极简依赖**：仅需 `websockets` 库，虚拟环境约 **20MB**（原 NiceGUI 方案约 100MB+）
+- **极简依赖**：仅需 `websockets` 库，虚拟环境约 **20MB**
 - **现代界面**：Discord 风格暗色主题，支持 Markdown 渲染、消息复制、快捷键操作
 - **实时状态**：实时显示 nanobot 连接状态（在线/离线）
 - **双向通信**：完整的 WebSocket 桥接，支持消息双向转发
 - **一键启动**：自动启动 WebSocket 服务器、静态文件服务器并打开浏览器
-- **调试友好**：详细的连接日志，便于排查通信问题
 - **离线可用**：所有 JavaScript 库本地化，无需 CDN 连接即可运行
 
 ---
@@ -32,22 +31,23 @@ uv pip install -r requirements.txt
 *注：如果尚未安装 `uv`，请先安装 [uv](https://github.com/astral-sh/uv)*
 
 ### 2. 配置 nanobot
-在 nanobot 配置文件中，将 `bridge_url` 修改为：
-```yaml
-bridge_url: "ws://localhost:3001"
+在 nanobot 配置文件中，添加或修改以下通道配置：
+```json
+"channels": {
+  "whatsapp": {
+    "enabled": true,
+    "bridgeUrl": "ws://127.0.0.1:3001",
+    "allowFrom": ["User", "localuser"]
+  }
+}
 ```
+**重要**：本项目通过伪装成 WhatsApp 通道与 nanobot 通信，因此会占用 WhatsApp 配置。如需同时使用真实 WhatsApp，请配置其他通道。
 
-### 3. 启动聊天界面（两种方式）
-**方式一：使用 Python 启动器（推荐）**
+### 3. 启动聊天界面
 ```bash
 uv run launcher.py
 ```
-
-**方式二：使用批处理文件（Windows）**
-双击 `run_script.bat` 或命令行执行：
-```cmd
-run_script.bat
-```
+或 Windows 用户直接双击 `run_script.bat`。
 
 启动器会自动：
 - 启动 WebSocket 服务器（端口 3001）
@@ -55,7 +55,7 @@ run_script.bat
 - 打开浏览器访问 `http://localhost:8080/index.html`
 
 ### 4. 启动 nanobot
-正常启动 nanobot，它将自动连接到 `ws://localhost:3001`。
+正常启动 nanobot，它将自动连接到 `ws://127.0.0.1:3001`。
 
 ---
 
@@ -100,13 +100,10 @@ nanobot 响应 → server.py → 广播给所有 UI 客户端 → 浏览器渲�
 
 ## 🎨 界面功能
 
-- **Markdown 渲染**：使用 `marked.js` 解析消息，支持粗体、斜体、列表、代码块等
+- **Markdown 渲染**：支持粗体、斜体、列表、代码块等
 - **消息复制**：每条消息右侧悬停显示复制按钮，一键复制内容
-- **快捷键**：
-  - `Ctrl + Enter`：快速发送消息
-  - `Enter`（默认）：换行（可在设置中切换）
+- **快捷键**：`Ctrl + Enter` 快速发送消息
 - **连接状态指示器**：顶部显示 nanobot 在线（🟢）或离线（🔴）
-- **响应式布局**：适应不同屏幕尺寸
 
 ---
 
@@ -130,62 +127,37 @@ subprocess.Popen([sys.executable, "-m", "http.server", "8080"])  # 修改 8080
 
 ---
 
-## 🐛 常见问题
+## ⚠️ 注意事项
 
-### 1. 端口冲突
-如果端口 3001 或 8080 已被占用，请修改上述端口配置。
-
-### 2. nanobot 无法连接
-- 确认 nanobot 配置中的 `bridge_url` 为 `ws://localhost:3001`
-- 检查防火墙是否阻止了本地端口通信
-- 查看 `server.py` 日志，确认 nanobot 连接是否成功建立
-
-### 3. 界面无法打开
-- 确保 `launcher.py` 已启动 HTTP 服务器（端口 8080）
-- 尝试手动访问 `http://localhost:8080/index.html`
-
-### 4. 切换回原 NiceGUI 方案
-将 nanobot 配置中的 `bridge_url` 改回 `ws://localhost:8080/ws`，并重启 nanobot。
+1. **通道占用**：本项目使用 WhatsApp 通道与 nanobot 通信，因此会占用 nanobot 的 WhatsApp 配置。如需同时使用真实 WhatsApp，请考虑配置其他通道或使用不同的 nanobot 实例。
+2. **局域网访问**：如需从同一网络的其他设备访问，请将 `bridgeUrl` 中的 `127.0.0.1` 替换为本机局域网 IP，并确保防火墙允许对应端口。
+3. **离线运行**：所有 JavaScript 库已本地化，无需互联网连接即可使用。
 
 ---
 
-## 📊 与原 NiceGUI 方案对比
+## 🐛 常见问题
 
-| 特性 | NiceGUI 方案 | nanobotGUI（精简版） |
-|------|--------------|----------------------|
-| 依赖大小 | 100MB+ | ~20MB |
-| 启动速度 | 较慢（需加载框架） | 极快（直接启动） |
-| 代码复杂度 | 高（框架封装） | 低（直接控制） |
-| 自定义程度 | 受限（框架限制） | 完全自由 |
-| 调试友好度 | 一般 | 优秀（详细日志） |
-| 适用场景 | 快速原型开发 | 生产调试、轻量级部署 |
+### 端口冲突
+如果端口 3001 或 8080 已被占用，请修改上述端口配置。
+
+### nanobot 无法连接
+- 确认 nanobot 配置中的 `bridgeUrl` 为 `ws://127.0.0.1:3001`
+- 检查防火墙是否阻止了本地端口通信
+- 查看 `server.py` 日志，确认 nanobot 连接是否成功建立
+
+### 界面无法打开
+- 确保 `launcher.py` 已启动 HTTP 服务器（端口 8080）
+- 尝试手动访问 `http://localhost:8080/index.html`
 
 ---
 
 ## 🤝 贡献
 
 欢迎提交 Issue 和 Pull Request！  
-如需添加新功能或修复问题，请确保：
-1. 保持极简依赖原则
-2. 提供详细的测试说明
-3. 更新相关文档
+请保持极简依赖原则，并提供详细的测试说明。
 
 ---
 
 ## 📄 许可证
 
-本项目基于 MIT 许可证开源。  
-详见 [LICENSE](LICENSE) 文件（如需可添加）。
-
----
-
-## 🙏 致谢
-
-- 感谢 [nanobot](https://github.com/nanobot-ai/nanobot) 项目提供的 AI 助手框架
-- 原 NiceGUI 方案为本项目提供了设计灵感
-- 使用 [marked.js](https://marked.js.org/) 进行 Markdown 渲染
-- 界面风格参考 Discord 的暗色主题
-
----
-
-**Happy Chatting!** 🚀
+MIT License
